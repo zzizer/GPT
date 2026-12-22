@@ -1,0 +1,23 @@
+data_files: data/raw/all.txt
+tokenizer: char
+vocab_size: 512
+out_dir: out/cloud_gpu
+device: auto
+
+block_size: 256
+n_layer: 6
+n_head: 6
+n_embd: 384
+dropout: 0.1
+
+batch_size: 64
+max_iters: 5000
+learning_rate: 0.001
+min_lr: 0.0001
+warmup_iters: 200
+weight_decay: 0.1
+grad_clip: 1.0
+eval_interval: 500
+eval_iters: 100
+seed: 1337
+compile: true
