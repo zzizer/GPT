@@ -1,0 +1,5 @@
+# Cloud machine with an NVIDIA GPU:  pip install -r requirements-gpu.txt
+# The Linux build on PyPI includes CUDA. Same torch version as the laptop.
+# (On Colab/Kaggle torch is already installed: just run pip install -r requirements.txt)
+torch==2.14.1
+-r requirements.txt

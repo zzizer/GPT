@@ -1,0 +1,6 @@
+# Laptop / any machine without an NVIDIA GPU:  pip install -r requirements-cpu.txt
+# Small CPU-only build of torch (about 200 MB instead of several GB).
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+torch==2.14.1
+-r requirements.txt
