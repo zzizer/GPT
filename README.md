@@ -117,11 +117,18 @@ Generated data (`data/raw/`) and checkpoints (`out/`) are not committed: `make d
 
 ## Results so far
 
-Laptop CPU, `configs/local_cpu.yaml`:
+| Run | Hardware | Parameters | Data | Steps | Time | Val loss | Arithmetic |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| local_cpu | Laptop CPU | 817K | 20,000 examples | 1,000 | 136 s | 0.25 | 2% |
+| local_cpu, resumed | Laptop CPU | 817K | 20,000 examples | 1,300 | +45 s | 0.23 | 1% |
+| cloud_gpu | Colab T4 (float32) | 10.7M | 200,000 examples | 5,000 | 43 min | 0.179 | 100% |
 
-| Run | Steps | Time | Val loss | Arithmetic |
-| --- | --- | --- | --- | --- |
-| local_cpu | 1,000 | 136 s | 0.25 | 2% |
-| local_cpu, resumed | 1,300 | +45 s | 0.23 | 1% |
+The laptop model gets facts and the story format right, but not the sums, and it swaps names partway through a story. The cloud model gets all 200 test sums right, answers the facts, and keeps a name consistent through a whole story. The cloud checkpoint also scores 100% when run on the laptop CPU.
 
-The model gets the facts and the story format right, but not the sums. Raising that accuracy is the goal of the cloud runs.
+The 100% does not mean it can add. The test uses numbers up to 99, like the training data, and 200,000 examples cover nearly every such sum, so the model may have memorised them. A sum it has never seen fails:
+
+```text
+123+456=69        (should be 579)
+```
+
+Next experiment: hold out some sums from training, use bigger numbers and write answers with their digits reversed, so the model has to learn how to add rather than recall.
