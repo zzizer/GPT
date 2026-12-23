@@ -1,4 +1,5 @@
 import argparse
+import sys
 
 import torch
 
@@ -14,6 +15,7 @@ p.add_argument("--top_k", type=int, default=None)
 p.add_argument("--num_samples", type=int, default=1)
 p.add_argument("--seed", type=int, default=1337)
 p.add_argument("--device", default="cpu")
+p.add_argument("--stop", action="store_true", help="end at the first blank line after the prompt")
 args = p.parse_args()
 
 torch.manual_seed(args.seed)
@@ -23,8 +25,20 @@ model.load_state_dict(ckpt["model"])
 model.eval()
 tok = from_dict(ckpt["tokenizer"])
 
-idx = torch.tensor([tok.encode(args.prompt)], device=args.device)
+try:
+    ids = tok.encode(args.prompt)
+except KeyError:
+    missing = "".join(sorted({ch for ch in args.prompt if ch not in tok.ids}))
+    sys.exit(f"unknown characters: {missing!r}\nthe model knows: {''.join(tok.chars)!r}")
+
+idx = torch.tensor([ids], device=args.device)
 for _ in range(args.num_samples):
     out = model.generate(idx, args.max_new_tokens, args.temperature, args.top_k)
-    print(tok.decode(out[0].tolist()))
+    text = tok.decode(out[0].tolist())
+    if args.stop:
+        answer = text[len(args.prompt):]
+        end = answer.find("\n\n")
+        if end != -1:
+            text = args.prompt + answer[:end]
+    print(text)
     print("-" * 40)
